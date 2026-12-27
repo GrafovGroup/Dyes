@@ -1,0 +1,120 @@
+const {chromium}=require('playwright'), assert=require('node:assert/strict')
+const fs=require('node:fs'),{spawn}=require('node:child_process')
+const origin='http://127.0.0.1:9127'
+let problems=[]
+async function check(b,width,fr){
+ const page=await b.newPage({viewport:{width,height:width<500?844:950},locale:fr?'fr-CA':'en-CA',reducedMotion:'reduce',isMobile:width<500,hasTouch:width<500})
+ page.setDefaultTimeout(5000)
+ page.on('pageerror',e=>problems.push(e.message))
+ page.on('request',r=>{
+  if(r.url().startsWith('blob:'))return
+  if(!r.url().startsWith(origin)||r.method()==='POST'&&(r.url()!==origin+'/api/preview'||Object.keys(r.postDataJSON()).join()!=='id'))problems.push(r.url())
+ })
+ const url=origin+(fr?'/fr/':'/')
+ const value=s=>page.inputValue(s),click=s=>page.click(s)
+ const fit=async()=>{
+  const dims=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,...(document.querySelector('dialog').open?[document.querySelector('dialog').scrollWidth,document.querySelector('dialog').clientWidth]:[])])
+  assert(dims[0]===dims[1]&&dims[2]===dims[3],JSON.stringify({width,fr,dims}))
+ }
+ await page.goto(url)
+ await page.evaluate(()=>document.fonts.ready)
+ await fit()
+ await click('header .btn')
+ await fit()
+ await click('form .btn')
+ assert(await page.isVisible('#brief'))
+ await page.keyboard.press('Escape')
+ await page.waitForURL(url)
+ if(width===390||width===1440||width===320){
+  await click('.try button:nth-child(4)')
+  await click('.intro .blue')
+  await click('[data-item="1"]')
+  await click('[data-finish="2"]')
+  await page.fill('#qty','136')
+  await page.setInputFiles('#art','public/media/offer0.webp')
+  await page.waitForSelector('#extracted button')
+  await click('#extracted button')
+  await page.fill('#hex','#352311')
+  await click('.compare')
+  await fit()
+  await click('#request')
+  assert.equal(await value('[name=colour]'),'#352311')
+  assert.equal(await value('[name=quantity]'),'136')
+  assert.equal(await value('[name=product]'),'1')
+  await page.fill('[name=email]','test@example.com')
+  await page.fill('[name=customer]','Example')
+  await page.fill('[name=city]','Montréal')
+  await page.fill('[name=reference]','Test colour')
+  await page.check('[name=sample]')
+  await click('form .btn')
+  await click('dialog .language')
+  await page.waitForURL(origin+(fr?'/':'/fr/')+'#quote')
+  await fit()
+  await click('#edit')
+  assert.equal(await value('[name=city]'),'Montréal')
+  await page.fill('[name=quantity]','140')
+  await click('form .btn')
+  await page.route('**/api/preview',r=>r.abort(),{times:1})
+  await click('#send')
+  await page.waitForSelector('#error:not(:empty)')
+  await click('#send')
+  await page.waitForSelector('#done:not([hidden])')
+  const [download]=await Promise.all([page.waitForEvent('download'),click('#save')])
+  assert(fs.readFileSync(await download.path(),'utf8').includes('Montréal'))
+  await click('dialog header .close')
+  await page.waitForURL(origin+(fr?'/':'/fr/')+'#studio')
+  assert.equal(await value('#qty'),'140')
+  assert.equal(await value('#hex'),'#352311')
+  assert.equal(await page.getAttribute('[data-finish="2"]','aria-pressed'),'true')
+  await click('header .language')
+  await page.waitForURL(url+'#studio')
+  if(width<961)await click('.menu')
+  await click('.nav-services')
+  await click('#list a:nth-child(2)')
+  await page.waitForSelector('#planner')
+  assert.equal(await page.getAttribute('body','data-service'),'1')
+  await fit()
+  for(let hash of ['fabric-kits','restoration','specialty','groups','botanical','hair']){
+   await page.goto(url+'#'+hash)
+   await page.waitForSelector('dialog[open]')
+   await fit()
+   await page.keyboard.press('Escape')
+   await page.waitForURL(url)
+  }
+ }
+ await page.close()
+ console.log(width,fr?'fr':'en','OK')
+}
+async function inbox(b){
+ const url='http://127.0.0.1:49127/'
+ const child=spawn(process.execPath,['server.mjs','--intake'],{env:{...process.env,PORT:'49127'}})
+ await new Promise(r=>child.stdout.once('data',r))
+ const p=await b.newPage()
+ try{
+  await p.goto(url+'#quote')
+  await p.fill('[name=customer]','Sample')
+  await p.fill('[name=email]','example@example.com')
+  await p.click('form .btn')
+  const [req]=await Promise.all([p.waitForRequest('**/api/quotes'),p.click('#send')])
+  const body=req.postDataJSON()
+  const file='private/quotes/'+body.id+'.json'
+  await p.waitForSelector('#done:not([hidden])',{timeout:3000})
+  assert.equal(JSON.parse(fs.readFileSync(file)).quantity,100)
+  const post=payload=>fetch(url+'api/quotes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
+  assert.equal((await post(body)).status,200)
+  assert.equal((await post({...body,project:{}})).status,422)
+  assert.equal((await fetch(url+file)).status,404)
+  fs.unlinkSync(file)
+  console.log('Isolated inbox validation, duplicate and privacy checks passed')
+ }finally{child.kill();await p.close()}
+}
+;(async()=>{
+const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'})
+try{
+ await inbox(b)
+ for(let group of [[320,390],[1440,768],[360,640,960,1024]]){
+  await Promise.all(group.flatMap(w=>[true,false].map(fr=>check(b,w,fr))))
+ }
+ assert.deepEqual(problems,[])
+}finally{await b.close()}
+})()
