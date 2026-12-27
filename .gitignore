@@ -1,0 +1,11 @@
+.DS_Store
+private/
+node_modules/
+
+.work/
+
+# Local review material and private asset notes
+/review/
+/tools/photography.json
+.env
+.env.*
