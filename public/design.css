@@ -265,3 +265,63 @@ html:lang(fr) .intro h1{font-size:clamp(60px,6.7vw,164px)}
  #review .ctas .blue{flex:1}
  .sheet input,.sheet textarea,.sheet select,.planner select,#hex{font-size:16px}
 }
+
+/* Project and destination planning */
+.finder,.brief-guide>.wrap,.canada-hero>.wrap,.region-list{display:grid;align-items:center}
+.finder{grid-template-columns:auto minmax(220px,1fr) minmax(210px,1fr);gap:2.8vw;padding:clamp(22px,2.5vw,64px) 0;border-bottom:1px solid var(--line)}
+.finder label,.project-menu b{font-size:clamp(20px,1.85vw,44px);letter-spacing:-.04em;font-weight:670}
+.finder select,#canada-quote select,#canada-quote input{font-size:clamp(16px,1.25vw,28px);text-overflow:ellipsis}
+.finder a,.brief-example a,.project-menu span,.project-actions a:not(.btn),#canada-quote a{display:inline-flex;align-items:center;gap:.6em;color:var(--blue);font-weight:700;font-size:clamp(16px,1.2vw,30px);width:fit-content}
+.finder a:hover,.brief-example a:hover,.project-menu a:hover span,.project-actions a:not(.btn):hover,#canada-quote a:hover{text-decoration:underline}
+.project-actions{align-items:center;gap:26px}
+#process .project-actions .btn{margin:0}
+.brief-guide,.canada-hero{background:var(--paper)}
+.brief-guide>.wrap,.canada-hero>.wrap{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:6vw;padding-block:clamp(42px,4.8vw,130px)}
+.brief-guide h2,.destinations h2,.project-menu h2{font-size:clamp(34px,3.5vw,98px);text-wrap:balance;overflow-wrap:anywhere}
+.brief-guide p,.canada-copy p,.destinations>p,#canada-quote p{font-size:clamp(17px,1.34vw,34px);line-height:1.5;letter-spacing:-.018em;margin:1em 0 0;max-width:55ch}
+.brief-example,#canada-quote{background:white;padding:clamp(24px,2.8vw,86px);border-radius:22px;border:1.5px solid var(--ink);box-shadow:5px 6px var(--ink);min-width:0}
+.brief-example b,.packing b{font-size:clamp(13px,1vw,23px);letter-spacing:.08em;color:#ad321f;text-transform:uppercase}
+.brief-example a{margin-top:1.4em}
+.canada-copy h1,html:lang(fr) .canada-copy h1{font-size:clamp(52px,6.4vw,194px);margin:.35em 0;letter-spacing:-.07em}
+.canada-copy h1 em{color:#c83320;white-space:normal}
+.dye-arches{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:3%;margin-top:2.4vw}
+.dye-arches img{width:100%;aspect-ratio:1.45;object-fit:cover;border-radius:50% 50% 0 0/75% 75% 0 0}
+.dye-arches img:nth-child(2){border-radius:12px 12px 0 0;aspect-ratio:1.19}
+#canada-quote{gap:clamp(15px,1.4vw,36px);grid-template-columns:minmax(0,1fr)}
+#canada-quote label{font-size:clamp(15px,1.25vw,30px)}
+#canada-quote a{margin-top:-.3em}
+#canada-quote p{font-size:clamp(16px,1.2vw,31px);margin:.35em 0 0}
+.packing{padding-top:1.1em;border-top:1px solid var(--line)}
+.destinations>p{max-width:70ch}
+.region-list{align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;margin-top:2rem}
+.region-list details>div{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:1.2em}
+.region-list button{background:#f2f4fb;color:#1c398c;min-height:44px;padding:.5em .85em;font-weight:600;border-radius:50px;font-size:clamp(15px,1.1vw,28px)}
+.region-list button:hover,.region-list button:focus-visible{background:var(--blue);color:white}
+#process.project-menu{background:white;border-block:1px solid var(--line)}
+.project-menu h2{margin-bottom:.8em}
+.project-menu a{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:1.3em 0;border-top:1px solid var(--line)}
+footer>.wrap{flex-wrap:wrap}
+@media(max-width:950px){
+ .finder{grid-template-columns:1fr 1fr}
+ .finder label{grid-column:1/-1}
+ .canada-hero>.wrap,.brief-guide>.wrap{gap:4vw;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .canada-hero>.wrap,.brief-guide>.wrap,.region-list,.finder,.project-menu a{grid-template-columns:minmax(0,1fr)}
+ .canada-hero>.wrap,.brief-guide>.wrap{gap:26px}
+ .canada-hero>.wrap{padding-top:26px}
+ .canada-copy h1,html:lang(fr) .canada-copy h1{font-size:clamp(40px,11.4vw,68px)}
+ .canada-copy h1 em{display:inline}
+ .dye-arches{display:none}
+ #canada-quote,.brief-example{padding:20px;border-radius:17px;box-shadow:3px 4px var(--ink)}
+ .finder{gap:14px}
+ .finder a,.project-actions a:not(.btn){min-height:44px}
+ .project-actions{flex-wrap:wrap;gap:12px}
+ .region-list summary{gap:10px;overflow-wrap:anywhere}
+}
+.canada-hero{position:relative}
+.project-anchor{position:absolute;top:0}
+.city-filter{display:grid;gap:8px;max-width:40em;margin-top:24px;font-size:clamp(16px,1.2vw,28px);font-weight:650}
+.city-filter input{font-size:inherit}
+#city-count:empty{margin:0}
+#list a:last-child{color:var(--blue);border-top:1px solid var(--line);border-radius:0}

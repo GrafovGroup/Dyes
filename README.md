@@ -2,6 +2,10 @@
 
 Private preview in Canadian English and French. Double-click **Open Preview.command** on this Mac or run `node server.mjs`. Visit [English](http://127.0.0.1:9127/), [Français](http://127.0.0.1:9127/fr/), [Colour Studio](http://127.0.0.1:9127/#studio) or [request a quote](http://127.0.0.1:9127/#quote). No package install is required to serve the site. Use Node 22 or newer.
 
+## Canadian destination preview
+
+[English](http://127.0.0.1:9127/canada/) and [French](http://127.0.0.1:9127/fr/canada/) share the city list in public/destinations.mjs. Project examples and regional planning content are in canada.mjs. Run node tools/canada-check.cjs with the preview running to exercise the regional journey. The local, untracked SEARCH-REVIEW.md records the evidence and commercial questions.
+
 ## Editing
 
 - Run `node build.mjs` after editing the page template in build.mjs or labels in public/data.mjs. The generated public/index.html and public/fr/index.html contain the main content and metadata.

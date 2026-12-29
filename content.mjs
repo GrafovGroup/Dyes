@@ -5,7 +5,8 @@ const paths=[
  ['industrial-specialty-dyes','colorants-industriels-specialises'],
  ['group-tie-dye-kits','trousses-tie-dye-groupes'],
  ['natural-botanical-dyes','teintures-naturelles-vegetales'],
- ['hair-colour-studio','studio-coloration-capillaire']
+ ['hair-colour-studio','studio-coloration-capillaire'],
+ ['canada','canada']
 ]
 export const url=(i,fr)=>(fr?'/fr/':'/')+(i<0?'':paths[i][+fr]+'/')
 export function content(fr){
@@ -35,7 +36,7 @@ return fr?[
  ['Comment demander une fiche technique ?','Sélectionnez le document voulu et indiquez la référence du produit, si vous la connaissez. Nous vérifierons les documents disponibles pour la formulation envisagée.'],
  ['Puis-je commencer par un essai ?','Choisissez une livraison unique et précisez le volume pilote dans les notes. Indiquez séparément les volumes prévus après qualification.'],[0,5]],
  ['Trousses tie-dye pour groupes','Trousses tie-dye pour écoles, camps et groupes','Planifiez une activité de teinture sur nœuds pour une classe, un camp ou une équipe. Répartissez les participants et prévoyez les t-shirts.','Plan de l’activité','Motif en spirale rose et bleu sur coton',
- ['Former les équipes','Indiquez le nombre de participants et la capacité de chaque table. Le calcul suppose que toutes les équipes travaillent en même temps. Pour des rotations, indiquez le nombre de séances.'],
+ ['Former les équipes','Indiquez le nombre de participants et la capacité de chaque table. Le calcul répartit les participants le plus également possible entre les séances. Si les groupes sont inégaux, précisez la taille du plus grand groupe dans vos notes.'],
  ['Prévoir les articles','Vous pouvez demander des t-shirts ou fournir les vôtres. Si nous devons les inclure, ajoutez la répartition des tailles et les articles de réserve souhaités.'],
  ['Comment planifier plusieurs séances ?','Précisez le nombre total de participants et la taille du plus grand groupe. Nous pourrons distinguer le matériel à partager des fournitures individuelles.'],
  ['Que faut-il préciser pour un camp ?','Indiquez la ville, la date, les groupes d’âge et le nombre d’animateurs. Précisez les couleurs du camp et les contraintes du lieu.'],
@@ -78,7 +79,7 @@ return fr?[
  ['How do I request a technical data sheet?','Choose the document you need and include a product reference if you have one. We will check what is available for the proposed formulation.'],
  ['Can we start with a trial?','Select a one-time order and describe your pilot volume in the notes. List anticipated volumes after qualification separately.'],[0,5]],
  ['Group tie-dye kits','Tie-Dye Kits for Schools, Camps & Group Events','Plan a tie-dye activity for your school, summer camp or team. Work out table groups, shirt counts and supplies for your event.','Group activity planner','Blue and pink spiral tie-dye pattern on cotton',
- ['Plan your tables','Enter attendance and the number of people per table. The planner assumes everyone works at the same time. If you rotate participants, include the number of sessions.'],
+ ['Plan your tables','Enter attendance and the number of people per table. Tables are calculated for the largest group when attendance is split evenly across sessions. For uneven groups, include the largest headcount in your notes.'],
  ['Count the shirts','Ask us to include shirts or bring your own. For supplied shirts, add a size breakdown and any extras you want for last-minute participants.'],
  ['How should I plan several sessions?','Include total attendance and the largest group working at once. We can separate supplies for each person from equipment shared across sessions.'],
  ['What details help with a camp order?','Include the city, event date, age groups and number of facilitators. Tell us about camp colours and any restrictions at your venue.'],

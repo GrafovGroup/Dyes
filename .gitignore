@@ -9,3 +9,6 @@ node_modules/
 /tools/photography.json
 .env
 .env.*
+
+# Local review includes nonpublic Search Console performance data
+/SEARCH-REVIEW.md

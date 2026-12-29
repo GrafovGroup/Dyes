@@ -1,9 +1,10 @@
+import {destinations} from './destinations.mjs'
 import {deliver} from './delivery.mjs'
 import {attributes,extras,extraFields,result,filters,initialQty} from './plans.mjs'
 import {catalogue,finishes,colours,sourcing} from './data.mjs'
 import {paint,palette} from './paint.mjs'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
-const page=+document.body.dataset.service
+const page=document.querySelector('#canada-quote')?-1:+document.body.dataset.service
 // Preview and intake servers can never relay customer data to the live endpoint.
 const live=['https://dyes.ca','https://www.dyes.ca'].includes(location.origin)
  && !document.querySelector('meta[name=robots][content*="noindex"]')
@@ -11,7 +12,7 @@ const look=live?null:new URLSearchParams(location.search).get('look')
 function identity(){
  if(!/^[1-5]$/.test(look))return
  document.body.dataset.look=look
- if(page<0&&look!=='5'){
+ if($('.hero')&&look!=='5'){
   const hero=$('.hero .wrap')
   $('.gallery-strip').remove()
   const template=$('#stack-option')
@@ -129,6 +130,7 @@ function fill(){
  f.sourcing.value=draft.sourcing||0
  f.sample.checked=!!draft.sample
  for(const k of shared)f[k].value=contact[k]||''
+ checkSessions($('#brief'))
  $('.offer').hidden=!active
  $('.offer').classList.toggle('hair',active===6)
  $('#shades').hidden=active!==6
@@ -178,6 +180,7 @@ function show(view){
  $('#qtitle').focus({preventScroll:true})
 }
 function sync(){
+ if($('#canada-quote')){projectIndex=active;updateProject()}
  if(active){
   if(page===active&&$('#planner'))restorePlan()
   return
@@ -192,6 +195,7 @@ function sync(){
 }
 function openQuote(i,view='brief'){
  active=i
+ if($('#canada-quote'))projectIndex=active
  fill()
  $('dialog').showModal()
  show(view)
@@ -204,13 +208,17 @@ function dismiss(){
  if(history.state?.modal)history.back()
  else history.replaceState(null,'',location.pathname+location.search)
 }
+function quoteService(hash){
+ if(hash!=='quote')return offers.findIndex(o=>o[0]===hash)
+ return $('#canada-quote')?projectIndex:Math.max(page,0)
+}
 function route(){
  if(sending){
   history.pushState({modal:true},'','#'+(active===page?'quote':offers[active][0]))
   return
  }
  let hash=location.hash.slice(1)
- const i=hash==='quote'?Math.max(page,0):offers.findIndex(o=>o[0]===hash)
+ const i=quoteService(hash)
  if(i>=0){
   if(!$('dialog').open)openQuote(i)
  }else if($('dialog').open){
@@ -220,7 +228,7 @@ function route(){
 async function language(url){
  if(sending)return
  const open=$('dialog').open
- if(open)remember()
+ if(open){remember();if($('#canada-quote'))projectIndex=active}
  const oldY=scrollY
  const faq=all('details').map(d=>d.open)
  const target=new URL(url)
@@ -238,19 +246,27 @@ async function language(url){
   document.body.replaceWith(doc.body)
   history.replaceState(history.state,'',target)
   init()
-  all('details').forEach((d,i)=>d.open=faq[i])
+  all('details').forEach((d,i)=>{if(!cityFilter||!d.dataset.region)d.open=faq[i]})
   window.scrollTo({top:oldY,behavior:'instant'})
   if(open)openQuote(active,step)
  }catch{if(!open)location.assign(target);else $('#qtitle').textContent=t('Language unavailable. Please retry.','Langue indisponible. Réessayez.')}
+}
+function checkSessions(form){
+ const {sessions,quantity}=form.elements
+ if(!sessions)return true
+ const valid=+sessions.value<=+quantity.value
+ sessions.setCustomValidity(valid?'':t('Use at least one participant per session.','Prévoyez au moins une personne par séance.'))
+ return valid
 }
 function readPlan(){
  const form=$('#planner')
  const v=Object.fromEntries(new FormData(form))
  Object.assign(drafts[page]??={},v)
+ const sessionsValid=checkSessions(form)
  const ready=form.checkValidity()
  const out=ready?result(page,fr,v):[t('Check your quantities','Vérifiez les quantités'),t('Use whole numbers from 1 to 1,000,000.','Utilisez des nombres entiers de 1 à 1 000 000.')]
  $('#outcome strong').textContent=out[0]
- $('#outcome p').textContent=out[1]
+ $('#outcome p').textContent=sessionsValid?out[1]:form.elements.sessions.validationMessage
  if(page===5){
   const bar=$('.plant-bar')
   bar.hidden=false
@@ -325,8 +341,78 @@ function initStudio(){
   launch(0)
  }
 }
+// Only catalogue choices persist between pages. The location stays in this page's memory.
+let goal=0,cityFilter='',projectIndex=Number(/^#plan-([0-6])$/.exec(location.hash)?.[1]||0)
+function updateProject(){
+ const form=$('#canada-quote')
+ if(!form)return
+ $('#project').value=projectIndex
+ $('#destination').value=contact.city||''
+ for(const p of all('.packing p'))p.hidden=+p.dataset.plan!==projectIndex
+}
+function initDestinations(){
+ const list=$('#cities')
+ for(const {code,cities} of destinations(fr)){
+  for(const city of cities)list.append(new Option('',city+', '+code))
+ }
+ const picker=$('#goal')
+ if(picker){
+  picker.value=goal
+  picker.onchange=()=>{
+   goal=+picker.value
+   const target=all('#list a')[goal]
+   $('#goal-link').href=target.href
+   $('#goal-link span').textContent=target.textContent.trim()
+  }
+  picker.onchange()
+ }
+ const form=$('#canada-quote')
+ if(!form)return
+ updateProject()
+ $('#project').onchange=e=>{
+  projectIndex=+e.target.value
+  updateProject()
+  if(/^#plan-/.test(location.hash))history.replaceState(history.state,'','#plan-'+projectIndex)
+ }
+ const search=$('#city-filter')
+ const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
+ search.value=cityFilter
+ search.oninput=()=>{
+  cityFilter=search.value
+  const key=normalize(cityFilter)
+  let count=0
+  for(const group of all('[data-region]')){
+   let matches=0
+   const region=normalize(group.querySelector('summary').textContent)
+   for(const button of group.querySelectorAll('[data-city]')){
+    const city=normalize(button.dataset.city)
+    button.hidden=!!key && !city.includes(key) && !region.includes(key) && !normalize(button.textContent).includes(key)
+    if(!button.hidden)matches++
+   }
+   group.hidden=!matches
+   group.open=!!key&&!!matches
+   count+=matches
+  }
+  $('#city-count').textContent=!key?'':count?t('Destinations found','Destinations trouvées')+' · '+count:
+   t('No match. Enter your community in the quote above.','Aucun résultat. Inscrivez votre localité dans le devis ci-dessus.')
+ }
+ if(cityFilter)search.oninput()
+ $('#destination').oninput=e=>{contact.city=e.target.value}
+ for(const option of all('[data-city]'))option.onclick=()=>{
+  contact.city=option.dataset.city
+  updateProject()
+  $('#destination').focus({preventScroll:true})
+  form.scrollIntoView({block:'center'})
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  contact.city=$('#destination').value.trim()
+  launch(projectIndex)
+ }
+}
 function init(){
  identity()
+ initDestinations()
  if($('#qty'))initStudio()
  if($('#planner'))initPlan()
  const f=fields()
@@ -334,9 +420,11 @@ function init(){
  $('dialog').onclick=e=>{if(e.target===$('dialog')||e.target.closest('.close'))dismiss()}
  f.service.onchange=()=>{
   remember();sync();active=+f.service.value
+  if($('#canada-quote')){projectIndex=active;updateProject()}
   history.replaceState(history.state,'','#'+(active===page?'quote':offers[active][0]))
   fill()
  }
+ $('#brief').oninput=e=>checkSessions(e.currentTarget)
  f.product.onchange=hair
  $('#qpick').oninput=e=>f.colour.value=normal(e.target.value)
  f.colour.oninput=e=>{if(valid(e.target.value))$('#qpick').value=normal(e.target.value)}
@@ -408,9 +496,10 @@ document.addEventListener('click',e=>{
   choose({finish:+el.dataset.finish})
  }
  if(el.matches('a')){
+  if(el.hash==='#quote'&&$('#canada-quote'))contact.city=$('#destination').value.trim()
   const hash=el.hash.slice(1)
   if(el.closest('dialog')){e.preventDefault();dismiss();return}
-  const i=hash==='quote'?Math.max(page,0):offers.findIndex(o=>o[0]===hash)
+  const i=quoteService(hash)
   if(i>=0){e.preventDefault();launch(i)}
   else menu()
  }

@@ -10,7 +10,7 @@ export function attributes(i,fr){
  [fibre,['pieces',t('Pieces per batch','Articles par lot'),6],['grams',t('Dry grams per piece','Poids à sec par article (g)'),200],['tone',t('Colour depth','Intensité'),t(['Light','Medium','Deep'],['Pâle','Moyenne','Foncée']),1]],
  [fibre,['wear',t('Condition','État'),t(['Even fading','Local stains','Worn or thin areas'],['Décoloration uniforme','Taches localisées','Zones usées'])],['base',t('Current colour','Couleur actuelle'),t(['Faded black','Light','Medium','Dark'],['Noir délavé','Claire','Moyenne','Foncée'])]],
  [['cadence',t('Delivery schedule','Livraisons'),t(['One time','Monthly','Quarterly','Twice a year'],['Une seule fois','Chaque mois','Chaque trimestre','Deux fois par an']),1],['docs',t('Documents','Documents'),t(['Technical data sheet','Safety data sheet','Both sheets','Other requirements'],['Fiche technique','Fiche de données de sécurité','Les deux fiches','Autres exigences'])]],
- [['seats',t('People per table','Personnes par table'),6],['shirts',t('T-shirts','T-shirts'),t(['Include shirts','We bring our own'],['Inclure les t-shirts','Nous fournissons les nôtres'])],['each',t('Shirts per person','T-shirts par personne'),1]],
+ [['sessions',t('Sessions','Séances'),1],['seats',t('People per table','Personnes par table'),6],['shirts',t('T-shirts','T-shirts'),t(['Include shirts','We bring our own'],['Inclure les t-shirts','Nous fournissons les nôtres'])],['each',t('Shirts per person','T-shirts par personne'),1]],
  [fibre,['plants',t('Palette','Palette'),t(['Indigo blue','Marigold yellow','Madder red','All three colours'],['Bleu indigo','Jaune souci','Rouge garance','Les trois couleurs'])],['trials',t('Tests per colour','Essais par couleur'),2]],
  [['compareShade',t('Compare with','Comparer avec'),catalogue(fr)[6][3],2],['format',t('Salon product','Produit pour salon'),t(['Permanent colour','Demi-permanent colour','Direct dye','Toner'],['Coloration permanente','Coloration demi-permanente','Coloration directe','Tonifiant'])]]
  ][i]
@@ -41,10 +41,18 @@ export function result(i,fr,v){
   const runs=[1,12,4,2][v.cadence]
   return [n(q*runs)+(runs===1?' kg':t(' kg / year',' kg / an')),n(runs)+' × '+n(q)+' kg · '+t('Estimated purchase volume','Volume d’achat estimé')]
  }
- if(i===4)return [n(Math.ceil(q/v.seats))+t(' tables',' tables'),n(q*v.each)+t(' shirts',' t-shirts')+' · '+(+v.shirts?t('Your group supplies the shirts.','Votre groupe fournit les articles.'):t('Include in the quote.','À inclure dans le devis.'))]
+ if(i===4){
+  const peak=Math.ceil(q/v.sessions),tables=Math.ceil(peak/v.seats),shirts=q*v.each
+  const tableCount=n(tables)+(tables===1?' table':' tables')
+  const session=v.sessions>1?t(' per session',' par séance'):''
+  const stock=n(shirts)+(shirts===1?t(' shirt',' t-shirt'):t(' shirts',' t-shirts'))
+  const supply=+v.shirts?t('Your group supplies the shirts.','Votre groupe fournit les articles.'):t('Include in the quote.','À inclure dans le devis.')
+  return [tableCount+session,stock+' · '+supply+(v.sessions>1?t(' Assumes evenly divided groups.',' Suppose des groupes de taille égale.'):'')]
+ }
  if(i===5)return [n((+v.plants===3?3:1)*v.trials+1)+t(' swatches',' échantillons'),t('Includes one undyed reference for this fabric.','Comprend un témoin non teint de ce tissu.')]
  if(i===6)return [catalogue(fr)[6][3][p],t('Selected shade for the salon quote','Nuance retenue pour le devis du salon')]
 }
 export function validOptions(i,v){
+ if(i===4&&+v.sessions>+v.quantity)return false
  return attributes(i,false).every(([k,,opt])=>typeof v?.[k]==='string'&&(Array.isArray(opt)?/^\d$/.test(v[k])&&opt[v[k]]!==undefined:/^[1-9]\d{0,6}$/.test(v[k])&&+v[k]<=1000000))
 }

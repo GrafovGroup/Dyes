@@ -9,11 +9,11 @@ const origin='https://dyes.ca', endpoint='https://formspree.io/f/mljnazbo'
 const read=file=>fs.readFileSync(path.join(root,file))
 const locs=[...read('sitemap.xml').toString().matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
 const mime={mjs:'text/javascript',html:'text/html; charset=utf-8',css:'text/css',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',ttf:'font/ttf'}
-assert.equal(locs.length,16);assert.equal(new Set(locs).size,16)
+assert.equal(locs.length,18);assert.equal(new Set(locs).size,18)
 assert.match(read('robots.txt').toString(),/Allow: \/\s+Sitemap: https:\/\/dyes.ca\/sitemap.xml/)
 const problems=[],titles=new Set(),descriptions=new Set(),anchors=new Map(),links=[]
 async function test(browser,engine,index){
- const url=locs[index],fr=index%2===1,service=Math.max(0,Math.floor(index/2)-1)
+ const url=locs[index],fr=index%2===1,service=index>=16?0:Math.max(0,Math.floor(index/2)-1)
  const ctx=await browser.newContext({locale:fr?'fr-CA':'en-CA',viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block',proxy:{server:'http://127.0.0.1:1'}})
  let status=200,posts=[]
  await ctx.route('**/*',async r=>{
@@ -74,7 +74,7 @@ async function test(browser,engine,index){
   assert(await p.locator('#list').isVisible())
   await fit()
   await p.locator('.menu').tap()
-  if(index<2){
+  if(index<2||index>=16){
    await p.locator('header .btn').tap()
   }else if(service===0){
    await p.locator('.intro a').count()
@@ -124,7 +124,7 @@ async function test(browser,engine,index){
   assert(data.subject.includes(values[0])&&data.subject.includes(seo.lang))
   assert(data.request_id&&posts.every(o=>o.request_id===data.request_id))
   for(const v of values)assert(data.message.includes(v),v)
-  if(service===0&&index>=2)assert(data.message.includes('#663392'))
+  if(service===0&&index>=2&&index<16)assert(data.message.includes('#663392'))
   if(index>=2)assert(data.message.includes('127'))
   assert(!p.url().includes('Tester'))
   assert(!JSON.stringify(data).includes('base64'))
@@ -136,7 +136,7 @@ async function test(browser,engine,index){
  for(const [kind,opts] of [[chromium,{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}],[webkit,{}]]){
   const browser=await kind.launch(opts)
   try{
-   for(let n=0;n<16;n+=3)await Promise.all(locs.slice(n,n+3).map((_,j)=>test(browser,kind.name(),n+j)))
+   for(let n=0;n<locs.length;n+=3)await Promise.all(locs.slice(n,n+3).map((_,j)=>test(browser,kind.name(),n+j)))
   }finally{await browser.close()}
  }
  for(const l of new Set(links)){
@@ -145,5 +145,5 @@ async function test(browser,engine,index){
  }
  console.log('Unique titles and descriptions',titles.size,descriptions.size)
  console.log('Problems',JSON.stringify(problems,null,1))
- if(problems.length||titles.size!==16||descriptions.size!==16)process.exitCode=1
+ if(problems.length||titles.size!==locs.length||descriptions.size!==locs.length)process.exitCode=1
 })()

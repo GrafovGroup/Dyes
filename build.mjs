@@ -1,3 +1,4 @@
+import {canadaPage,canadaTitle,canadaDescription,finder} from './canada.mjs'
 import {endpoint} from './public/delivery.mjs'
 import {url,content} from './content.mjs'
 import {meta,serviceView} from './service.mjs'
@@ -18,10 +19,11 @@ let icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" 
 const options=arr=>arr.map((a,i)=>`<option value="${i}">${a}</option>`).join('')
 function page(fr,i=-1){
 const logo=`<a class="logo" href="${url(-1,fr)}"><img src="/media/brand-5.svg" alt="DYES.CA" width="388" height="100"></a>`
-const entry=content(fr)[i]
-const t=(a,b)=>fr?b:a, lang=t('en','fr'), offers=catalogue(fr), studio=t('Colour Studio','Studio couleur'),how=t('How it works','Fonctionnement'),quote=t('Request a quote','Demander un devis'),close=t('Close','Fermer'),service=t('Services','Services'),title=entry?entry[1]+' | DYES.CA':t('DYES.CA | Garment Dyeing, Dye Kits & Colour Studio','DYES.CA | Teinture de vêtements, trousses et colorants')
-const description=entry?entry[2]:t('Explore custom colours and finishes for T-shirts, hoodies and more. Plan a garment dyeing run for your brand and request a quote.','Explorez les couleurs et les finis pour vos t-shirts et chandails. Planifiez une série pour votre marque et demandez un devis.')
-const nav=`<div class="drop"><button class="nav-services" aria-expanded="false" aria-controls="list">${service}${icon('down')}</button><div id="list" hidden>${offers.map(([id,n],i)=>`<a href="${url(i,fr)}">${n} ${icon('up')}</a>`).join('')}</div></div><a href="${i>0?url(0,fr):''}#studio">${studio}</a><a href="#process">${how}</a><a href="#faq">FAQ</a>`
+const entry=content(fr)[i],canada=i===7
+const t=(a,b)=>fr?b:a, lang=t('en','fr'), offers=catalogue(fr), studio=t('Colour Studio','Studio couleur'),how=t('How it works','Fonctionnement'),quote=t('Request a quote','Demander un devis'),close=t('Close','Fermer'),service=t('Services','Services'),title=canada?canadaTitle(fr)+' | DYES.CA':entry?entry[1]+' | DYES.CA':t('Custom Garment Dyeing & Dye Kits in Canada | DYES.CA','Teinture de vêtements et trousses au Canada | DYES.CA')
+const description=canada?canadaDescription(fr):entry?entry[2]:t('Plan custom garment dyeing for your Canadian brand. Compare T-shirt and hoodie colours, request a sample or quote a production run by city.','Préparez une série de t-shirts ou de chandails pour votre marque au Canada. Comparez les teintes et demandez un échantillon ou un devis par ville.')
+const cityLink=`<a href="${url(7,fr)}">${t('Quotes by city','Devis par ville')}</a>`
+const nav=`<div class="drop"><button class="nav-services" aria-expanded="false" aria-controls="list">${service}${icon('down')}</button><div id="list" hidden>${offers.map(([id,n],i)=>`<a href="${url(i,fr)}">${n} ${icon('up')}</a>`).join('')}${cityLink}</div></div><a href="${i>0?url(0,fr):''}#studio">${studio}</a><a href="#process">${canada?t('Choose a service','Choisir un service'):how}</a><a href="#faq">FAQ</a>`
 const change=`<a class="language" href="${url(i,!fr)}" lang="${t('fr','en')}" aria-label="${t('Français','English')}">${icon('globe')}${t('FR','EN')}</a>`
 const cta=`<a class="btn dark" href="#quote">${quote} ${icon('up')}</a>`
 const dots=count=>colours.slice(0,count).map(([hex,en,frname])=>`<button type="button" data-hex="${hex}" style="--swatch:${hex}" aria-label="${t(en,frname)}" title="${t(en,frname)}" aria-pressed="${hex===colours[0][0]}"></button>`).join('')
@@ -75,16 +77,18 @@ const homepage=`<section class="hero"><div class="wrap">
  ? `<a href="#studio" aria-label="${studio}"><canvas id="live-item" width="627" height="627" aria-hidden="true"></canvas></a>`
  : `<a href="${url(k,fr)}" aria-label="${offers[k][1]}"><img width="490" height="360" src="/media/offer${k-1}.webp" alt="${content(fr)[k][4]}"></a>`).join('')}</div>
 </div></section>
+<div class="wrap">${finder(fr,icon)}</div>
 ${studioSection}
-<section id="process" class="section"><div class="wrap"><h2>${how}</h2><div class="columns">${steps.map(([h,p],i)=>`<article><span>0${i+1}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>${cta}</div></section>
+<section id="process" class="section"><div class="wrap"><h2>${how}</h2><div class="columns">${steps.map(([h,p],i)=>`<article><span>0${i+1}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div><div class="ctas project-actions">${cta}${cityLink}</div></div></section>
 <section id="services" class="section wrap"><div class="section-head"><h2>${t('More dye services','Autres services')}</h2><a class="all-garments" href="${url(0,fr)}">${offers[0][1]} ${icon('up')}</a></div><div class="cards">${offers.slice(1).map(([id,name,desc])=>`<a href="${url(offers.findIndex(x=>x[0]===id),fr)}"><img loading="lazy" width="490" height="360" src="/media/offer${offers.findIndex(x=>x[0]===id)-1}.webp" alt="${t(["Jars of textile pigments","Faded and dark denim","Flasks of liquid colour","Tie-dyed cotton","Marigold petals and dyed fabric","Wavy copper hair"][offers.findIndex(x=>x[0]===id)-1],["Pots de pigments textiles","Denim délavé et foncé","Fioles de colorant liquide","Coton teint sur nœuds","Soucis et tissu teint","Cheveux cuivrés ondulés"][offers.findIndex(x=>x[0]===id)-1])}"><h3>${name}${icon('up')}</h3><p>${desc}</p></a>`).join('')}</div></section>
 <section id="faq" class="wrap section"><h2>FAQ</h2><div>${qa.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
 `
 return `<!doctype html><html lang="${lang}-CA"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">${meta(i,fr,title,description)}<link rel="icon" href="/media/studio-icon.svg"><link rel="preload" href="/media/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/design.css"><script type="module" src="/site.mjs"></script></head>
 <body id="home" data-look="5" data-service="${i}"><header><div class="wrap bar">${logo}<nav id="nav">${nav}</nav><div class="actions">${change}${cta}<button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">${icon('menu')}</button></div></div></header>
 <main>
-${entry?serviceView(i,fr,studioSection,cta,icon):homepage}
-</main><footer><div class="wrap">${logo}<a href="${i>=0?url(-1,fr):''}#services">${service}</a><a href="${i>0?url(0,fr):''}#studio">${studio}</a>${change}${cta}</div></footer>
+${canada?canadaPage(fr,icon):entry?serviceView(i,fr,studioSection,cta,icon):homepage}
+</main><footer><div class="wrap">${logo}<a href="${i>=0?url(-1,fr):''}#services">${service}</a><a href="${i>0?url(0,fr):''}#studio">${studio}</a>${cityLink}${change}${cta}</div></footer>
+<datalist id="cities"></datalist>
 <dialog aria-labelledby="qtitle"><div class="sheet"><header><div>${logo}${change}</div><button aria-label="${close}" class="close">${icon('close')}</button></header>
 <h2 id="qtitle">${quote}</h2>
 <form id="brief" method="post"><input type="hidden" name="source" value="${entry?entry[0]:'DYES.CA'}"><label>${t('Service','Service')}<select name="service">${options(offers.map(x=>x[1]))}</select></label>
@@ -98,7 +102,7 @@ ${entry?serviceView(i,fr,studioSection,cta,icon):homepage}
 <label>${t('Size breakdown','Répartition des tailles')}<input name="sizes" maxlength="150" placeholder="${t('25 S, 50 M, 25 L','25 P, 50 M, 25 G')}"></label></div>
 <label class="check"><input name="sample" type="checkbox">${t('Include a pre-production sample in the quote','Inclure un échantillon de préproduction dans le devis')}</label></div>
 <label>${t('Project details','Détails du projet')}<small id="help"></small><textarea maxlength="1800" name="notes" rows="3"></textarea></label>
-<div class="pair"><label>${t('Delivery city','Ville de livraison')}<input name="city" maxlength="100" autocomplete="address-level2"></label><label>${t('Preferred date','Date souhaitée')}<input type="date" name="date"></label></div>
+<div class="pair"><label>${t('City & province or territory','Ville et province ou territoire')}<input name="city" list="cities" placeholder="${t('e.g. Toronto, ON','Ex. Québec, QC')}" maxlength="100" autocomplete="address-level2"></label><label>${t('Preferred date','Date souhaitée')}<input type="date" name="date"></label></div>
 <div class="pair"><label>${t('Name','Nom')} *<input required name="customer" pattern=".*\\S.*" maxlength="100" autocomplete="name"></label><label>${t('Company','Entreprise')}<input name="company" maxlength="120" autocomplete="organization"></label></div>
 <label>${t('Email','Courriel')} *<input name="email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="200" autocomplete="email" required></label>
 <button class="btn blue">${t('Review request','Vérifier la demande')}${icon('right')}</button></form>
@@ -112,7 +116,7 @@ ${entry?serviceView(i,fr,studioSection,cta,icon):homepage}
 const initial=readFileSync('public/media/brand-5.svg','utf8').match(/<path [^>]+fill="#de4325"\/>/)[0]
 writeFileSync('public/media/studio-icon.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7 0 86 86"><rect x="-7" width="86" height="86" rx="19" fill="#ffefcf"/>${initial}</svg>`)
 const pages=[]
-for(let i=-1;i<7;i++)for(const fr of [false,true]){
+for(let i=-1;i<=7;i++)for(const fr of [false,true]){
  const route=url(i,fr)
  mkdirSync('public'+route,{recursive:true})
  writeFileSync('public'+route+'index.html',page(fr,i))

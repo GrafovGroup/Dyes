@@ -7,11 +7,11 @@ import {url} from '../content.mjs'
 mkdirSync('.work',{recursive:true})
 mkdirSync('release',{recursive:true})
 const stage=mkdtempSync(resolve('.work','static-'))
-const files=['robots.txt','sitemap.xml','site.css','design.css','data.mjs','delivery.mjs','plans.mjs','paint.mjs','site.mjs']
+const files=['robots.txt','sitemap.xml','site.css','design.css','data.mjs','delivery.mjs','plans.mjs','paint.mjs','site.mjs','destinations.mjs']
 for(const f of readdirSync('public/media')){
  if(/^(?:brand-5\.svg|studio-icon\.svg|stack\.webp|item[0-3]\.webp|offer[0-5]\.webp|dm-sans-latin\.woff2|serif\.ttf|(?:serif-)?OFL\.txt)$/.test(f))files.push('media/'+f)
 }
-for(const lang of [false,true])for(let i=-1;i<7;i++)files.push(url(i,lang).slice(1)+'index.html')
+for(const lang of [false,true])for(let i=-1;i<=7;i++)files.push(url(i,lang).slice(1)+'index.html')
 for(const path of files){
  const to=resolve(stage,path)
  mkdirSync(resolve(to,'..'),{recursive:true})
